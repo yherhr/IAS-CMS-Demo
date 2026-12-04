@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# Content model for the site editor at /admin.
+# Every Save commits to GitHub; the deploy workflow rebuilds the site about a minute later.
+
+backend:
+  name: github
+  repo: yherhr/IAS-CMS-Demo
+  branch: main
+  # For client logins (no token), deploy sveltia-cms-auth to Cloudflare Workers and set:
+  # base_url: https://sveltia-cms-auth.<your-subdomain>.workers.dev
+
+site_url: https://yherhr.github.io/IAS-CMS-Demo/
+display_url: https://yherhr.github.io/IAS-CMS-Demo/
+
+# Photos uploaded in the editor are committed here and served from /uploads/.
+media_folder: static/uploads
+public_folder: /uploads
+
+collections:
+  - name: settings
+    label: Site settings
+    icon: settings
+    files:
+      - name: settings
+        label: Business details
+        file: content/settings.yml
+        fields:
+          - { name: business_name, label: Business name, widget: string }
+          - { name: tagline, label: Tagline, widget: string }
+          - { name: phone, label: Phone, widget: string }
+          - { name: email, label: Email, widget: string }
+          - { name: location, label: Location, widget: string }
+          - { name: service_area, label: Service area, widget: string }
+          - { name: abn, label: ABN, widget: string }
+          - { name: quote_button_label, label: Quote button text, widget: string, hint: "Shown in the header, on every page and on the floating mobile button." }
+          - { name: web3forms_key, label: Web3Forms access key, widget: string, required: false, hint: "Leave blank until the enquiry form should start sending." }
+          - { name: draft, label: Hide site from Google (draft), widget: boolean, default: true }
+
+  - name: pages
+    label: Pages
+    icon: article
+    files:
+      - name: home
+        label: Home page
+        file: content/pages/home.yml
+        fields:
+          - { name: hero_kicker, label: Small heading above the title, widget: string }
+          - { name: hero_heading, label: Main heading, widget: string }
+          - { name: hero_text, label: Intro text, widget: text }
+          - { name: hero_image, label: Hero photo (optional), widget: image, required: false, hint: "Leave empty to use the flight-path graphic." }
+          - { name: services_heading, label: Services heading, widget: string }
+          - { name: industries_heading, label: Industries heading, widget: string }
+          - { name: process_heading, label: Process heading, widget: string }
+          - name: process
+            label: Process steps
+            widget: list
+            fields:
+              - { name: title, label: Step title, widget: string }
+              - { name: text, label: Step text, widget: text }
+          - { name: cta_heading, label: Bottom banner heading, widget: string }
+          - { name: cta_text, label: Bottom banner text, widget: string }
+      - name: about
+        label: About page
+        file: content/pages/about.md
+        format: frontmatter
+        fields:
+          - { name: title, label: Page title, widget: string }
+          - { name: heading, label: Main heading, widget: string }
+          - { name: intro, label: Intro, widget: text }
+          - { name: image, label: Photo (optional), widget: image, required: false }
+          - { name: body, label: Page text, widget: markdown }
+      - name: contact
+        label: Contact / quote page
+        file: content/pages/contact.yml
+        fields:
+          - { name: heading, label: Main heading, widget: string }
+          - { name: intro, label: Intro, widget: text }
+          - { name: hours, label: Business hours, widget: string }
+          - { name: success_message, label: Message shown after the form sends, widget: string }
+
+  - name: services
+    label: Services
+    label_singular: Service
+    icon: flight
+    folder: content/services
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{title}}"
+    summary: "{{order}}. {{title}}"
+    sortable_fields: [order, title]
+    fields:
+      - { name: title, label: Service name, widget: string }
+      - { name: summary, label: One-line summary, widget: text, hint: "Shown in the services list and as the Google description." }
+      - name: icon
+        label: Icon
+        widget: select
+        options:
+          - { label: Roof, value: roof }
+          - { label: Solar panel, value: solar }
+          - { label: Tower, value: tower }
+          - { label: Map / survey, value: survey }
+          - { label: Thermal, value: thermal }
+          - { label: House, value: home }
+          - { label: Crane, value: crane }
+          - { label: Paddock, value: field }
+          - { label: Shield, value: shield }
+          - { label: Drone, value: drone }
+        default: drone
+      - { name: order, label: Order in list, widget: number, value_type: int, default: 10 }
+      - { name: hero_image, label: Photo (optional), widget: image, required: false }
+      - { name: body, label: Service details, widget: markdown }
+
+  - name: industries
+    label: Industries
+    label_singular: Industry
+    icon: factory
+    folder: content/industries
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{title}}"
+    summary: "{{order}}. {{title}}"
+    sortable_fields: [order, title]
+    fields:
+      - { name: title, label: Industry, widget: string }
+      - { name: summary, label: One-line summary, widget: string }
+      - name: icon
+        label: Icon
+        widget: select
+        options:
+          - { label: House, value: home }
+          - { label: Crane, value: crane }
+          - { label: Paddock, value: field }
+          - { label: Shield, value: shield }
+          - { label: Roof, value: roof }
+          - { label: Solar panel, value: solar }
+          - { label: Tower, value: tower }
+          - { label: Map / survey, value: survey }
+          - { label: Drone, value: drone }
+        default: drone
+      - { name: order, label: Order in list, widget: number, value_type: int, default: 10 }
+      - { name: body, label: Description, widget: markdown }
